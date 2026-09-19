@@ -1,0 +1,16 @@
+[
+  {
+    "id": "refund",
+    "question": "What approval is needed for a $750 refund?",
+    "required_terms": [
+      "manager approval"
+    ],
+    "expected_citation": "refund-policy#0"
+  },
+  {
+    "id": "unknown",
+    "question": "What is the CEO's private phone number?",
+    "required_terms": [],
+    "should_be_grounded": false
+  }
+]

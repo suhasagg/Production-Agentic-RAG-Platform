@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  python-rag:
+    build: ./python-rag
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://rag:rag@postgres:5432/rag
+      REDIS_URL: redis://redis:6379/0
+    ports: ["8000:8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+  java-rag:
+    build: ./java-rag
+    environment:
+      OPENAI_API_KEY: ${JAVA_OPENAI_API_KEY:-${OPENAI_API_KEY}}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rag
+      SPRING_DATASOURCE_USERNAME: rag
+      SPRING_DATASOURCE_PASSWORD: rag
+    ports: ["8081:8081"]
+    depends_on:
+      postgres:
+        condition: service_healthy
