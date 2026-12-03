@@ -2919,3 +2919,83 @@ Independent adaptation designs; no internal Amazon architecture, live access, de
 **Expected outputs, failure handling and validation:** No measured AWS benchmark or deployment claim; report errors and incomplete runs.
 
 References: [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html) · [Neptune Analytics](https://docs.aws.amazon.com/neptune-analytics/latest/userguide/what-is-neptune-analytics.html) · [AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/).
+
+## Netflix engineering — repository-specific visual gallery
+
+**Studio knowledge search and content operations RAG.** Reuse documented decomposition, lexical/dense retrieval, RRF, reranking, evidence grading, citations, index versioning and pgvector. Add media-domain sources and schemas independently.
+
+Independent proposed adaptations inspired by public engineering writing; no private Netflix access, deployed integration, certification or measured results. Examples use fictional or appropriately licensed data.
+
+### 01. Federated production knowledge ingestion
+
+![Production-Agentic-RAG-Platform: Federated production knowledge ingestion](docs/graphics/netflix/01-federated-production-knowledge-ingestion.svg)
+
+**Concept and step-by-step architecture:** Ingest authorized studio records independently, normalize stable production and asset IDs, preserve source revision and permissions, stage validated index before promotion.
+
+**Diagram reading guide:** Script metadata → Canonical source mapping; Asset manifest → Canonical source mapping; Editorial notes → Canonical source mapping; Canonical source mapping → Versioned search index. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Reuse documented ingestion and chunk metadata lifecycle; add production/scene/shot identity mapping and approved source adapters, not Netflix private APIs.
+
+**Expected outputs, failure handling and validation:** Reject conflicting IDs, incomplete source and inaccessible records; keep previous index until valid.
+
+### 02. Production entity-aware retrieval
+
+![Production-Agentic-RAG-Platform: Production entity-aware retrieval](docs/graphics/netflix/02-production-entity-aware-retrieval.svg)
+
+**Concept and step-by-step architecture:** Resolve explicit production identity before retrieval, run permission-filtered lexical and vector branches, fuse ranks and preserve source IDs. Exact asset identifier is a hard filter when provided.
+
+**Diagram reading guide:** Studio question → Title or production resolver; Title or production resolver → Lexical search; Title or production resolver → Dense retrieval; Lexical search → Evidence fusion; Dense retrieval → Evidence fusion. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Reuse query understanding, metadata filters and RRF; add typed production and asset constraints, optional graph projection for source relations.
+
+**Expected outputs, failure handling and validation:** Test same-name productions, rare asset ID and access mismatch; no unauthorized snippets.
+
+### 03. Multi-hop production evidence
+
+![Production-Agentic-RAG-Platform: Multi-hop production evidence](docs/graphics/netflix/03-multi-hop-production-evidence.svg)
+
+**Concept and step-by-step architecture:** Follow approved metadata links from shot to editorial decision and master revision, identify missing approval or superseded version before answering. Do not infer current status from old notes.
+
+**Diagram reading guide:** Production question → Resolve shot manifest; Resolve shot manifest → Retrieve review decision; Retrieve review decision → Check master revision; Check master revision → Cited status. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Reuse iterative retrieval planner and evidence grader; add explicit relationship lookup provider and current-revision checks alongside pgvector.
+
+**Expected outputs, failure handling and validation:** Bound hop count and retries; unknown current decision yields abstention.
+
+### 04. Rights and localization query
+
+![Production-Agentic-RAG-Platform: Rights and localization query](docs/graphics/netflix/04-rights-and-localization-query.svg)
+
+**Concept and step-by-step architecture:** Retrieve applicable license and localization records independently, align territory/time/title version and return only compatible evidence. Distinguish missing records from denial.
+
+**Diagram reading guide:** Territory question → Approved license records; Territory question → Localization manifest; Approved license records → Compatibility check; Localization manifest → Compatibility check; Compatibility check → Qualified answer. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Extend metadata filter and citation contract with territory, language, license validity and source type; no inference of streaming availability.
+
+**Expected outputs, failure handling and validation:** Test expired license and ambiguous territory; no legal or platform compliance certification.
+
+### 05. Studio index freshness
+
+![Production-Agentic-RAG-Platform: Studio index freshness](docs/graphics/netflix/05-studio-index-freshness.svg)
+
+**Concept and step-by-step architecture:** Track source revisions, rebuild affected index records and validate current permission and integrity before switching index version. Deny revoked access while rebuild pending.
+
+**Diagram reading guide:** Source change → Invalidate affected chunks; Invalidate affected chunks → Stage new revision; Stage new revision → Permission and digest check; Permission and digest check → Promote or retain. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Reuse documented CDC, re-embedding and index migration architecture; add per-production source manifest and dependency reference.
+
+**Expected outputs, failure handling and validation:** Test deleted asset, interrupted indexing and stale cache; no leaked superseded content.
+
+### 06. Production RAG release evaluation
+
+![Production-Agentic-RAG-Platform: Production RAG release evaluation](docs/graphics/netflix/06-production-rag-release-evaluation.svg)
+
+**Concept and step-by-step architecture:** Evaluate exact entity resolution, retrieval recall, evidence-supported answers and access denial separately on fictional production records; compare candidate index to baseline.
+
+**Diagram reading guide:** Labeled studio queries → Entity and retrieval recall; Labeled studio queries → Citation correctness; Labeled studio queries → ACL and abstention; Entity and retrieval recall → Release verdict; Citation correctness → Release verdict; ACL and abstention → Release verdict. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Extend documented eval architecture with synthetic shot, asset and review metadata; record query set, model and index revision.
+
+**Expected outputs, failure handling and validation:** No actual Netflix studio data or measured production benchmark.
+
+Public inspiration: [Netflix Technology Blog](https://netflixtechblog.com/how-netflix-content-engineering-makes-a-federated-graph-searchable-5c0c1c7d7eaf). The diagrams are independent application proposals, not a reproduction of Netflix's architecture.
