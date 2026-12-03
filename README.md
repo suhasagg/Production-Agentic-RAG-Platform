@@ -2759,3 +2759,83 @@ A production Agentic RAG platform should follow these rules:
 The defining principle is:
 
 > **A trustworthy RAG system does not merely produce an answer. It produces an answer whose evidence path can be retrieved, authorized, ranked, reproduced, cited and evaluated.**
+
+## Microsoft / Azure engineering — repository-specific visual gallery
+
+**Foundry IQ / Azure AI Search enterprise retrieval architecture.** Reuse documented query rewriting/decomposition, lexical and dense retrieval, reranking, evidence grading, citations, pgvector and ingestion lifecycle; service adapters are proposed.
+
+Independent proposed adaptations; no claim of live Microsoft integration, internal architecture, certification or measured results.
+
+### 01. Azure ingestion and versioned index
+
+![Production-Agentic-RAG-Platform: Azure ingestion and versioned index](docs/graphics/microsoft-azure/01-azure-ingestion-and-versioned-index.svg)
+
+**Concept and step-by-step workflow:** Parse and normalize permitted sources, preserve chunk IDs and ACL, generate embeddings for one version, validate staged index and promote only complete revision.
+
+**Diagram reading guide:** Authorized source → Normalize and chunk; Normalize and chunk → Embedding version; Embedding version → Search index staging; Search index staging → Atomic index promotion. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Adapt existing ingestion/embedding contracts to Azure Blob Storage and Azure AI Search provider. Retain PostgreSQL metadata and baseline comparison.
+
+**Expected outputs, failure handling and validation:** Test deletion, interrupted import and embedding dimension drift; old index remains valid until promotion.
+
+### 02. Hybrid retrieval and fusion
+
+![Production-Agentic-RAG-Platform: Hybrid retrieval and fusion](docs/graphics/microsoft-azure/02-hybrid-retrieval-and-fusion.svg)
+
+**Concept and step-by-step workflow:** Decompose query, retrieve permitted lexical/vector candidates, combine rank-based evidence and rerank under context budget. Keep source IDs through compression.
+
+**Diagram reading guide:** Query plan → BM25 candidate list; Query plan → Vector candidate list; BM25 candidate list → Reciprocal rank fusion; Vector candidate list → Reciprocal rank fusion; Reciprocal rank fusion → Rerank evidence. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse current RRF and reranker contracts; map Azure AI Search hybrid result fields without applying fusion twice if service already fuses.
+
+**Expected outputs, failure handling and validation:** Compare recall and ranking on labeled fixtures; no measured retrieval gain until benchmark.
+
+### 03. Authorization-aware retrieval
+
+![Production-Agentic-RAG-Platform: Authorization-aware retrieval](docs/graphics/microsoft-azure/03-authorization-aware-retrieval.svg)
+
+**Concept and step-by-step workflow:** Resolve effective user/group permissions, construct trusted filters and apply to every retrieval branch; recheck source access for uncertain or stale ACL.
+
+**Diagram reading guide:** Entra principal → Effective resource scope; Effective resource scope → Trusted filter; Trusted filter → Search and recheck; Search and recheck → Allowed evidence. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse tenant/RLS and retrieval contracts; implement Azure AI Search document permission or application-managed filter according to supported deployment.
+
+**Expected outputs, failure handling and validation:** Test vector filter override, revoked ACL and cross-tenant chunks; fail closed.
+
+### 04. Iterative multi-hop retrieval
+
+![Production-Agentic-RAG-Platform: Iterative multi-hop retrieval](docs/graphics/microsoft-azure/04-iterative-multi-hop-retrieval.svg)
+
+**Concept and step-by-step workflow:** Use evidence grader to identify missing relation or subquestion, execute bounded follow-up queries with same scope, stop on sufficient evidence or abstain.
+
+**Diagram reading guide:** Initial question → Retrieve evidence; Retrieve evidence → Grade completeness; Grade completeness → Targeted follow-up; Targeted follow-up → Bounded grounded answer. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse agentic retrieval planner and iterative retrieval; connect Foundry model only as query/reasoning provider and keep evidence verifier deterministic.
+
+**Expected outputs, failure handling and validation:** Test repeated empty retrieval and conflicting citations; no infinite loop.
+
+### 05. Citation verification lifecycle
+
+![Production-Agentic-RAG-Platform: Citation verification lifecycle](docs/graphics/microsoft-azure/05-citation-verification-lifecycle.svg)
+
+**Concept and step-by-step workflow:** Build bounded context from allowed chunks, associate claims with source IDs, verify references and reject unsupported claims before returning answer.
+
+**Diagram reading guide:** Retrieved chunk IDs → Context assembly; Context assembly → Generated claims; Generated claims → Verify claim sources; Verify claim sources → Answer or abstain. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse citation architecture and evidence deduplication; add Azure search document version and resource URI to normalized result.
+
+**Expected outputs, failure handling and validation:** Test fabricated citation, stale document and no evidence; no unsupported fact generation.
+
+### 06. Retrieval platform evaluation
+
+![Production-Agentic-RAG-Platform: Retrieval platform evaluation](docs/graphics/microsoft-azure/06-retrieval-platform-evaluation.svg)
+
+**Concept and step-by-step workflow:** Evaluate retrieval, reranking, generation, authorization and latency separately; compare baseline and proposed service on identical authorized corpus.
+
+**Diagram reading guide:** Golden questions → Retrieval recall; Golden questions → Citation and abstention; Golden questions → Latency and cost; Retrieval recall → Release decision; Citation and abstention → Release decision; Latency and cost → Release decision. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Extend current evaluation plan with mocked Search and Foundry responses plus staging index tests; log redacted Application Insights spans.
+
+**Expected outputs, failure handling and validation:** Define metrics and thresholds before rollout; no real Azure benchmark claimed.
+
+References: [Azure AI Search](https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search) · [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/overview) · [Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview).
