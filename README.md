@@ -2839,3 +2839,83 @@ Independent proposed adaptations; no claim of live Microsoft integration, intern
 **Expected outputs, failure handling and validation:** Define metrics and thresholds before rollout; no real Azure benchmark claimed.
 
 References: [Azure AI Search](https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search) · [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/overview) · [Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview).
+
+## Amazon / AWS engineering — repository-specific visual gallery
+
+**Bedrock Knowledge Bases and Neptune-backed enterprise retrieval.** Reuse documented ingestion, hybrid search, evidence grading, RRF, reranking, multi-hop retrieval and pgvector baseline; managed Bedrock GraphRAG is an optional provider, not a replacement for typed business graphs.
+
+Independent adaptation designs; no internal Amazon architecture, live access, deployment or measured outcomes claimed. Verify region, IAM and API compatibility before implementation.
+
+### 01. S3 knowledge ingestion
+
+![Production-Agentic-RAG-Platform: S3 knowledge ingestion](docs/graphics/amazon-aws/01-s3-knowledge-ingestion.svg)
+
+**Concept and step-by-step workflow:** Validate source rights and object version, preserve chunk lineage, index approved documents and expose only completed revision.
+
+**Diagram reading guide:** Authorized S3 object → Parse and classify → Versioned chunks → Bedrock knowledge base → Validated index. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Adapt ingestion and embedding contracts to S3 and Bedrock Knowledge Bases; retain existing local index and compare both on same corpus.
+
+**Expected outputs, failure handling and validation:** Partial sync, stale metadata and deleted objects tested; no unauthorized document exposed.
+
+### 02. Managed GraphRAG retrieval
+
+![Production-Agentic-RAG-Platform: Managed GraphRAG retrieval](docs/graphics/amazon-aws/02-managed-graphrag-retrieval.svg)
+
+**Concept and step-by-step workflow:** Retrieve relevant text through configured graph-backed knowledge base; use returned provenance and authorized context to answer, never invent graph relationships.
+
+**Diagram reading guide:** Scoped question → Bedrock Retrieve → Neptune Analytics graph → Evidence paths → Cited synthesis. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Add Bedrock Retrieve adapter; compare existing hybrid and iterative retrieval with managed GraphRAG. Do not assume automatic graph matches current typed graph semantics.
+
+**Expected outputs, failure handling and validation:** Test ambiguous entity and missing source; enforce access separately and abstain when unsupported.
+
+### 03. OpenSearch retrieval parity
+
+![Production-Agentic-RAG-Platform: OpenSearch retrieval parity](docs/graphics/amazon-aws/03-opensearch-retrieval-parity.svg)
+
+**Concept and step-by-step workflow:** Retrieve independent permitted candidate sets, fuse rank lists once, grade relevant chunks and bound context.
+
+**Diagram reading guide:** Query decomposition → Lexical candidates → Vector candidates → Rank fusion → Evidence grader. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Implement OpenSearch adapter for existing lexical/vector interfaces; benchmark same corpus and preserve RRF where service does not already fuse.
+
+**Expected outputs, failure handling and validation:** Test filter parity and duplicate chunks; no claimed search improvement until measured.
+
+### 04. IAM and application ACL
+
+![Production-Agentic-RAG-Platform: IAM and application ACL](docs/graphics/amazon-aws/04-iam-and-application-acl.svg)
+
+**Concept and step-by-step workflow:** Apply effective document access independent of AWS service role, filter retrieval and verify any uncertain source permission before generation.
+
+**Diagram reading guide:** User scope → Trusted ACL filter → Knowledge base query → Source permission recheck → Allowed context. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse tenant and RLS contracts; provision IAM resource roles separately from user-level access. Use metadata filters only where supported.
+
+**Expected outputs, failure handling and validation:** Wrong tenant and revoked source denied; no leaked snippet or implicit permission from IAM role.
+
+### 05. Iterative evidence recovery
+
+![Production-Agentic-RAG-Platform: Iterative evidence recovery](docs/graphics/amazon-aws/05-iterative-evidence-recovery.svg)
+
+**Concept and step-by-step workflow:** Grade completeness, perform bounded follow-up search only within same scope, compare conflicting evidence and finalize supported answer.
+
+**Diagram reading guide:** Initial retrieval → Identify missing relation → Targeted retrieval → Verify citations → Answer or abstain. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse query planner and verifier; add Nova or other Bedrock model adapter without transferring authorization to model.
+
+**Expected outputs, failure handling and validation:** Repeated empty result ends safely; citation must exist in authorized result set.
+
+### 06. Retrieval release evaluation
+
+![Production-Agentic-RAG-Platform: Retrieval release evaluation](docs/graphics/amazon-aws/06-retrieval-release-evaluation.svg)
+
+**Concept and step-by-step workflow:** Evaluate retrieval quality separately from model quality and scope; compare managed graph-backed retrieval with local baseline under identical fixtures.
+
+**Diagram reading guide:** Pinned dataset → Recall and relevance → Citation and abstention → Latency and cost → Release gate. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Extend existing evaluation plan with mock Bedrock/Neptune and OpenSearch responses, redacted CloudWatch traces and staging index tests.
+
+**Expected outputs, failure handling and validation:** No measured AWS benchmark or deployment claim; report errors and incomplete runs.
+
+References: [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html) · [Neptune Analytics](https://docs.aws.amazon.com/neptune-analytics/latest/userguide/what-is-neptune-analytics.html) · [AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/).
